@@ -1,0 +1,10 @@
+{
+  "threshold_ppm": 1.0,
+  "years_until_error_exceeds_threshold": 0.25,
+  "first_exceed_date": "2016-04-15",
+  "worst_case_date": "2016-04-15",
+  "worst_case_actual": 407.6,
+  "worst_case_predicted": 405.5366202741328,
+  "worst_case_abs_error": 2.0633797258672075,
+  "mean_held_out_error": 0.6401597485869296
+}

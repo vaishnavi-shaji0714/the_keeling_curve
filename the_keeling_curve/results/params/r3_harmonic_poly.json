@@ -1,0 +1,19 @@
+{
+  "model_rung": "R3_HarmonicPoly",
+  "linearity_type": "Linear in parameters (basis expansion)",
+  "degree": 2,
+  "n_harmonics": 2,
+  "t0": 1958.0,
+  "num_parameters": 7,
+  "coefficients": {
+    "intercept": 314.0502099959756,
+    "poly_1": 0.8079320418536843,
+    "poly_2": 0.01216728764418673,
+    "sin_1yr": 2.6246352664383115,
+    "cos_1yr": -1.0069499590148163,
+    "sin_2_harm": -0.43056765293818683,
+    "cos_2_harm": 0.6507695385907774
+  },
+  "train_rmse": 0.7369858918228523,
+  "r_squared": 0.9991684066282073
+}

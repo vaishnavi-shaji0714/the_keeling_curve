@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Keeling Curve: Linear or Not? | Scientific Forecast Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js and date adapter for time series -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation / Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">
+          <span class="logo-pulse"></span>
+          <span>NOAA GML &bull; SIO OBSERVATIONAL RECORD</span>
+        </div>
+        <h1 class="header-title">The Keeling Curve: Linear or Not?</h1>
+        <p class="header-subtitle">Climbing the Five Rungs of Atmospheric CO₂ Modeling & Forecasting to 2035</p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn-secondary" title="Toggle Theme">🌓 Theme</button>
+        <button id="exportCsvBtn" class="btn-primary" title="Export Forecast CSV">📥 Export 2035 Data</button>
+      </div>
+    </header>
+
+    <!-- Key Metric KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card" id="kpi-current">
+        <div class="kpi-header">
+          <span class="kpi-title">LATEST MEASUREMENT</span>
+          <span class="kpi-badge badge-blue">Sep 2026</span>
+        </div>
+        <div class="kpi-value"><span id="val-current">426.07</span> <span class="kpi-unit">ppm</span></div>
+        <div class="kpi-subtext">Mauna Loa Observatory (+1.70 ppm yr-on-yr)</div>
+      </div>
+
+      <div class="kpi-card highlight-card" id="kpi-forecast">
+        <div class="kpi-header">
+          <span class="kpi-title">2035 SCIENTIFIC FORECAST</span>
+          <span class="kpi-badge badge-red">R4 Exponential</span>
+        </div>
+        <div class="kpi-value"><span id="val-forecast-2035">457.79</span> <span class="kpi-unit">ppm</span></div>
+        <div class="kpi-subtext">95% Uncertainty: <span class="mono bold" id="val-error-bar">±8.82 ppm</span> [448.97, 466.61]</div>
+      </div>
+
+      <div class="kpi-card" id="kpi-growth">
+        <div class="kpi-header">
+          <span class="kpi-title">CURRENT GROWTH RATE</span>
+          <span class="kpi-badge badge-green">Compounding</span>
+        </div>
+        <div class="kpi-value"><span id="val-growth-rate">2.79</span> <span class="kpi-unit">ppm/yr</span></div>
+        <div class="kpi-subtext">vs. 0.77 ppm/yr in 1960s (3.6× Acceleration)</div>
+      </div>
+
+      <div class="kpi-card" id="kpi-divergence">
+        <div class="kpi-header">
+          <span class="kpi-title">2035 MODEL DIVERGENCE</span>
+          <span class="kpi-badge badge-purple">Spread</span>
+        </div>
+        <div class="kpi-value"><span id="val-spread">+6.38</span> <span class="kpi-unit">ppm</span></div>
+        <div class="kpi-subtext">R4 (Exponential) vs R3 (Polynomial) at 2035.5</div>
+      </div>
+    </section>
+
+    <!-- Main Chart Section -->
+    <main class="chart-section card">
+      <div class="chart-header">
+        <div class="chart-title-area">
+          <h2 class="section-title">Atmospheric CO₂ Trajectory & 2035 Extrapolation</h2>
+          <span class="chart-desc">Interactive multi-model comparison across 823 historical months (1958–2026) and 2035 forecast</span>
+        </div>
+
+        <!-- Time Range Selector Buttons -->
+        <div class="time-range-group">
+          <button class="range-btn active" data-range="all">All (1958–2035)</button>
+          <button class="range-btn" data-range="train">Train (1958–2015)</button>
+          <button class="range-btn" data-range="eval">Held-Out (2016–2026)</button>
+          <button class="range-btn" data-range="forecast">Forecast (2026–2035)</button>
+        </div>
+      </div>
+
+      <!-- Series Toggles -->
+      <div class="series-toggle-bar">
+        <label class="toggle-pill pill-obs active"><input type="checkbox" id="toggle-obs" checked> <span>Historical Observations</span></label>
+        <label class="toggle-pill pill-r4 active"><input type="checkbox" id="toggle-r4" checked> <span>R4: Truly Non-Linear Exponential</span></label>
+        <label class="toggle-pill pill-r3 active"><input type="checkbox" id="toggle-r3" checked> <span>R3: Harmonic Polynomial (Deg 2)</span></label>
+        <label class="toggle-pill pill-r2"><input type="checkbox" id="toggle-r2"> <span>R2: Decade Slopes</span></label>
+        <label class="toggle-pill pill-r1"><input type="checkbox" id="toggle-r1"> <span>R1: Linear Baseline</span></label>
+        <label class="toggle-pill pill-ci active"><input type="checkbox" id="toggle-ci" checked> <span>95% Confidence Band</span></label>
+      </div>
+
+      <!-- Primary Canvas -->
+      <div class="canvas-container">
+        <canvas id="keelingMainChart"></canvas>
+      </div>
+    </main>
+
+    <!-- Two-Column Interactive Area: Left = Scenario Simulator, Right = Five Rungs Deep Dive -->
+    <div class="interactive-grid">
+      <!-- Interactive Forecast Simulator -->
+      <section class="card simulator-card">
+        <div class="card-header-flex">
+          <div>
+            <h3 class="section-title">🔮 Interactive Forecast & Scenario Explorer</h3>
+            <p class="section-desc">Simulate atmospheric CO₂ concentration for any future date and emissions scenario</p>
+          </div>
+          <span class="chip-live">LIVE CALCULATOR</span>
+        </div>
+
+        <div class="simulator-controls">
+          <div class="control-group">
+            <div class="control-label-flex">
+              <label for="yearSlider">Target Horizon: <span id="targetYearLabel" class="bold mono">2035.5 (June 2035)</span></label>
+            </div>
+            <input type="range" id="yearSlider" min="2026" max="2042" step="0.25" value="2035.5">
+            <div class="range-marks">
+              <span>2026</span>
+              <span>2030</span>
+              <span class="bold color-accent">2035 (PRD Target)</span>
+              <span>2040</span>
+            </div>
+          </div>
+
+          <div class="control-row-flex">
+            <div class="control-group flex-1">
+              <label for="monthSelect">Month of Year</label>
+              <select id="monthSelect">
+                <option value="1">January (Winter accumulation)</option>
+                <option value="3">March</option>
+                <option value="5" selected>May (Annual Biosphere Peak)</option>
+                <option value="7">July</option>
+                <option value="9">September</option>
+                <option value="10">October (Annual Biosphere Trough)</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+
+            <div class="control-group flex-1">
+              <label for="scenarioSelect">Emissions Policy Scenario</label>
+              <select id="scenarioSelect">
+                <option value="r4" selected>Status Quo (R4 Exponential Growth @ 1.59%/yr)</option>
+                <option value="r3">Gradual Deceleration (R3 Quadratic Polynomial)</option>
+                <option value="mitigation">Aggressive Net-Zero Mitigation (Emissions -50%)</option>
+                <option value="expansion">Fossil Expansion (+3.5 ppm/yr surge)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Live Output Display Box -->
+          <div class="simulator-output-box">
+            <div class="sim-row main-sim-result">
+              <span class="sim-label">Projected Atmospheric CO₂:</span>
+              <span class="sim-val bold mono" id="simPredicted">458.82 ppm</span>
+            </div>
+            <div class="sim-breakdown-grid">
+              <div class="sim-mini-item">
+                <span class="mini-label">Des-seasonal Trend:</span>
+                <span class="mini-val mono" id="simTrend">456.13 ppm</span>
+              </div>
+              <div class="sim-mini-item">
+                <span class="mini-label">Seasonal Biosphere Cycle:</span>
+                <span class="mini-val mono" id="simSeasonal">+2.69 ppm</span>
+              </div>
+              <div class="sim-mini-item">
+                <span class="mini-label">Annual Growth Rate:</span>
+                <span class="mini-val mono" id="simGrowthRate">3.20 ppm/yr</span>
+              </div>
+              <div class="sim-mini-item">
+                <span class="mini-label">95% Uncertainty Window:</span>
+                <span class="mini-val mono" id="simCi">[450.00, 467.64] ppm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Five Rungs Theory & Linear Classification -->
+      <section class="card rungs-card">
+        <h3 class="section-title">📐 The Five Rungs: In Which Sense Linear?</h3>
+        <p class="section-desc">Click each rung to explore its mathematical formulation and empirical validation</p>
+
+        <div class="rung-accordion">
+          <!-- Rung 1 -->
+          <div class="rung-item active" data-rung="1">
+            <div class="rung-header">
+              <span class="rung-badge">R1</span>
+              <div class="rung-header-text">
+                <div class="rung-name">Linear Baseline (OLS Line)</div>
+                <div class="rung-type">Linear in Input t &amp; Parameters</div>
+              </div>
+              <span class="rung-chevron">▼</span>
+            </div>
+            <div class="rung-body">
+              <div class="math-box">$$y(t) = 307.19 + 1.514 \cdot (t - 1958.0)$$</div>
+              <p><strong>Linearity Sense:</strong> Constant rate of change $\frac{dy}{dt} = 1.514$ ppm/yr for all time. Linear in both variable $t$ and parameters $(\beta_0, \beta_1)$.</p>
+              <p><strong>Why it Fails:</strong> Residuals reveal two fundamental physical phenomena: <em>1)</em> Parabolic convex curvature indicating continuous acceleration, and <em>2)</em> an annual 6 ppm sinusoidal wave from the Northern Hemisphere terrestrial biosphere.</p>
+              <div class="rung-metrics-inline">
+                <span>Train RMSE: <strong>3.742 ppm</strong></span> &bull; 
+                <span>Held-out RMSE: <strong class="color-danger">13.741 ppm</strong></span> &bull; 
+                <span>Max Error: <strong class="color-danger">21.61 ppm</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rung 2 -->
+          <div class="rung-item" data-rung="2">
+            <div class="rung-header">
+              <span class="rung-badge">R2</span>
+              <div class="rung-header-text">
+                <div class="rung-name">Linearise (Decade Slopes)</div>
+                <div class="rung-type">Piecewise Locally Linear</div>
+              </div>
+              <span class="rung-chevron">▶</span>
+            </div>
+            <div class="rung-body">
+              <p><strong>Linearity Sense:</strong> Locally linear within each individual decade ($y(t) = \alpha_d + \beta_d t$).</p>
+              <p><strong>Empirical Decadal Slopes:</strong></p>
+              <ul class="decade-list">
+                <li>1960s: <span class="mono bold">0.77 ± 0.12 ppm/yr</span></li>
+                <li>1970s: <span class="mono bold">1.19 ± 0.13 ppm/yr</span></li>
+                <li>1980s: <span class="mono bold">1.56 ± 0.13 ppm/yr</span></li>
+                <li>1990s: <span class="mono bold">1.53 ± 0.14 ppm/yr</span></li>
+                <li>2000s: <span class="mono bold">1.99 ± 0.14 ppm/yr</span></li>
+                <li>2010s: <span class="mono bold">2.10 ± 0.30 ppm/yr</span></li>
+              </ul>
+              <p><strong>Key Insight:</strong> The annual growth rate has increased by <strong>273%</strong> since the start of measurements, proving that atmospheric accumulation is accelerating globally.</p>
+            </div>
+          </div>
+
+          <!-- Rung 3 -->
+          <div class="rung-item" data-rung="3">
+            <div class="rung-header">
+              <span class="rung-badge">R3</span>
+              <div class="rung-header-text">
+                <div class="rung-name">Harmonic Polynomial</div>
+                <div class="rung-type">Linear in Unknown Parameters</div>
+              </div>
+              <span class="rung-chevron">▶</span>
+            </div>
+            <div class="rung-body">
+              <div class="math-box">$$y(t) = \sum_{k=0}^2 \beta_k (t - t_0)^k + \sum_{j=1}^2 \left[ a_j \sin(2\pi j t) + b_j \cos(2\pi j t) \right]$$</div>
+              <p><strong>Linearity Sense:</strong> Non-linear function of time $t$, but <strong>strictly linear in its unknowns</strong> $\boldsymbol{\theta}$. Solved analytically via normal equations $\hat{\boldsymbol{\theta}} = (\mathbf{X}^T \mathbf{X})^{-1} \mathbf{X}^T \mathbf{y}$ with unique global optimum.</p>
+              <p><strong>Model Selection by Held-out Error:</strong> Degree 2 (Quadratic) with 2 harmonics achieves the lowest held-out RMSE (<strong class="color-success">2.202 ppm</strong>). Degree 4 achieves lower training RMSE (0.611 ppm) but overfits (held-out RMSE worsens to 2.866 ppm).</p>
+            </div>
+          </div>
+
+          <!-- Rung 4 -->
+          <div class="rung-item" data-rung="4">
+            <div class="rung-header">
+              <span class="rung-badge">R4</span>
+              <div class="rung-header-text">
+                <div class="rung-name">Truly Non-Linear (Exponential Trend)</div>
+                <div class="rung-type">Non-Linear in Rate Parameter r</div>
+              </div>
+              <span class="rung-chevron">▶</span>
+            </div>
+            <div class="rung-body">
+              <div class="math-box">$$y(t) = 254.55 + 58.79 \cdot e^{0.01590 \cdot (t - 1958)} + \text{Seasonality}$$</div>
+              <p><strong>Linearity Sense:</strong> <strong>TRULY NON-LINEAR</strong> because the parameter $r$ appears inside the exponent. The partial derivative $\frac{\partial y}{\partial r} = a(t-t_0)e^{r(t-t_0)}$ depends explicitly on $r$.</p>
+              <p><strong>Why We Trust R4 over R3:</strong> On the 10.75-year blind held-out evaluation period (2016–2026), R4 achieves an RMSE of <strong class="color-success">0.759 ppm</strong> (versus 2.202 ppm for R3). R3 bends downward prematurely, underpredicting real-world growth.</p>
+            </div>
+          </div>
+
+          <!-- Rung 5 -->
+          <div class="rung-item" data-rung="5">
+            <div class="rung-header">
+              <span class="rung-badge">R5</span>
+              <div class="rung-header-text">
+                <div class="rung-name">Limits of the Model</div>
+                <div class="rung-type">Epistemological &amp; Physical Bounds</div>
+              </div>
+              <span class="rung-chevron">▶</span>
+            </div>
+            <div class="rung-body">
+              <p><strong>Error Horizon to Exceed 1 ppm:</strong> <strong>0.25 years</strong> (April 2016: residual +2.06 ppm).</p>
+              <p><strong>Primary Failure Case:</strong> The 2015–2016 "Godzilla" El Niño. Tropical drought and extreme temperatures suppressed photosynthesis and sparked wildfires across the Amazon and Indonesia, temporarily releasing an extra ~2 ppm of CO₂ into the atmosphere.</p>
+              <p><strong>What No Model of the Past Can Know About 2035:</strong></p>
+              <ul class="limits-list">
+                <li>Geopolitical treaties & enforcement of net-zero emissions targets.</li>
+                <li>Abrupt carbon-cycle feedback tipping points (ocean buffer saturation, permafrost thaw).</li>
+                <li>Macroeconomic shocks, pandemics, and clean energy breakthrough adoption rates.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Diagnostic Tabs Section: Residuals & Decadal Acceleration -->
+    <section class="card diagnostics-section">
+      <div class="diag-tabs-header">
+        <h3 class="section-title">🔬 Diagnostic Suite: Residuals, Curvature, and Decade Acceleration</h3>
+        <div class="diag-tabs">
+          <button class="diag-tab-btn active" data-diag="residuals">Model Residuals</button>
+          <button class="diag-tab-btn" data-diag="decades">Decade Acceleration</button>
+          <button class="diag-tab-btn" data-diag="comparison">Comparison Table</button>
+        </div>
+      </div>
+
+      <div class="diag-content" id="diag-residuals-view">
+        <div class="diag-canvas-container">
+          <canvas id="residualsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="diag-content hidden" id="diag-decades-view">
+        <div class="diag-canvas-container">
+          <canvas id="decadesChart"></canvas>
+        </div>
+      </div>
+
+      <div class="diag-content hidden" id="diag-comparison-view">
+        <div class="table-responsive">
+          <table class="comparison-table" id="comparisonTable">
+            <thead>
+              <tr>
+                <th>Model Rung</th>
+                <th>Linearity Sense</th>
+                <th>Params ($k$)</th>
+                <th>Train RMSE</th>
+                <th>Train $R^2$</th>
+                <th>Held-Out RMSE</th>
+                <th>Held-Out MAE</th>
+                <th>Held-Out Max Err</th>
+                <th>2035 Forecast</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>R1: Linear Baseline</strong></td>
+                <td>Linear in input $t$ and params</td>
+                <td>2</td>
+                <td>3.742 ppm</td>
+                <td>0.9786</td>
+                <td class="color-danger">13.741 ppm</td>
+                <td>13.204 ppm</td>
+                <td>21.613 ppm</td>
+                <td>423.8 ppm</td>
+              </tr>
+              <tr>
+                <td><strong>R2: Decade Lines</strong></td>
+                <td>Piecewise linear per decade</td>
+                <td>14</td>
+                <td>2.121 ppm</td>
+                <td>0.9931</td>
+                <td>4.248 ppm</td>
+                <td>3.585 ppm</td>
+                <td>9.137 ppm</td>
+                <td>N/A (Decadal)</td>
+              </tr>
+              <tr>
+                <td><strong>R3: Harmonic Poly (Deg 2)</strong></td>
+                <td>Linear in unknown parameters</td>
+                <td>7</td>
+                <td>0.737 ppm</td>
+                <td>0.9992</td>
+                <td>2.202 ppm</td>
+                <td>2.074 ppm</td>
+                <td>3.795 ppm</td>
+                <td>451.40 ppm</td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>R4: Exponential Trend</strong></td>
+                <td>Truly non-linear (in $r$)</td>
+                <td>7</td>
+                <td>0.798 ppm</td>
+                <td>0.9990</td>
+                <td class="color-success bold">0.759 ppm</td>
+                <td class="color-success bold">0.640 ppm</td>
+                <td class="color-success bold">2.063 ppm</td>
+                <td class="bold color-accent">457.79 ppm</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>The Keeling Curve Analysis Project &bull; DSM-101 / DSM-102 &bull; Data: NOAA Global Monitoring Laboratory</div>
+      <div class="footer-links">
+        <span>Citation: Lan et al., NOAA GML (2026)</span> &bull; 
+        <span>C.D. Keeling et al., Scripps Institution of Oceanography</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

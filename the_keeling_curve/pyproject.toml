@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keeling"
+version = "0.1.0"
+description = "Keeling Curve atmospheric CO2 analysis and forecasting"
+authors = [{ name = "Keeling Team" }]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "matplotlib"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::pytest.PytestRemovedIn10Warning",
+    "ignore::DeprecationWarning"
+]

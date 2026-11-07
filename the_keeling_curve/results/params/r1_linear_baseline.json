@@ -1,0 +1,12 @@
+{
+  "model_rung": "R1_LinearBaseline",
+  "linearity_type": "Linear in input t and parameters (beta_0, beta_1)",
+  "t0": 1958.0,
+  "beta_0": 307.19321883939097,
+  "beta_1_ppm_per_year": 1.5142108761790571,
+  "std_err_beta_1": 0.008520923407600212,
+  "r_squared": 0.9785566483855795,
+  "train_rmse": 3.742398221751307,
+  "num_parameters": 2,
+  "equation": "y(t) = 307.193 + 1.5142 * (t - 1958.0)"
+}

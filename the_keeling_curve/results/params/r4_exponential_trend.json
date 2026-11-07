@@ -1,0 +1,19 @@
+{
+  "model_rung": "R4_ExponentialTrend",
+  "linearity_type": "Truly Non-Linear (exponential rate parameter r)",
+  "t0": 1958.0,
+  "c0_baseline_ppm": 254.55382662709485,
+  "a_scale_ppm": 58.79138946709929,
+  "r_rate_per_year": 0.015898941821863508,
+  "n_harmonics": 2,
+  "seasonal_harmonics": {
+    "sin_1": 2.6298736606747437,
+    "cos_1": -1.0102339410823669,
+    "sin_2": -0.4298974942253414,
+    "cos_2": 0.6489198903186091
+  },
+  "num_parameters": 7,
+  "train_rmse": 0.7980377258471322,
+  "r_squared": 0.9990249216462471,
+  "equation": "y(t) = 254.55 + 58.79 * exp(0.01590 * (t - 1958.0)) + seasonality"
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "Rung \/ Model":"R1: Linear Baseline",
+    "Parameters (k)":2,
+    "Train RMSE (ppm)":3.742,
+    "Train R\u00b2":0.9786,
+    "Held-out RMSE (ppm)":13.741,
+    "Held-out MAE (ppm)":13.204,
+    "Held-out Max Error (ppm)":21.613,
+    "Held-out Bias (ppm)":13.204,
+    "Linearity Type":"Linear in input t and parameters (beta_0, beta_1)"
+  },
+  {
+    "Rung \/ Model":"R2: Decade Lines",
+    "Parameters (k)":14,
+    "Train RMSE (ppm)":2.121,
+    "Train R\u00b2":0.9931,
+    "Held-out RMSE (ppm)":4.248,
+    "Held-out MAE (ppm)":3.585,
+    "Held-out Max Error (ppm)":9.137,
+    "Held-out Bias (ppm)":3.373,
+    "Linearity Type":"Piecewise linear per decade"
+  },
+  {
+    "Rung \/ Model":"R3: Harmonic Poly (Deg 2)",
+    "Parameters (k)":7,
+    "Train RMSE (ppm)":0.737,
+    "Train R\u00b2":0.9992,
+    "Held-out RMSE (ppm)":2.202,
+    "Held-out MAE (ppm)":2.074,
+    "Held-out Max Error (ppm)":3.795,
+    "Held-out Bias (ppm)":2.074,
+    "Linearity Type":"Linear in parameters (basis expansion)"
+  },
+  {
+    "Rung \/ Model":"R4: Exponential Trend",
+    "Parameters (k)":7,
+    "Train RMSE (ppm)":0.798,
+    "Train R\u00b2":0.999,
+    "Held-out RMSE (ppm)":0.759,
+    "Held-out MAE (ppm)":0.64,
+    "Held-out Max Error (ppm)":2.063,
+    "Held-out Bias (ppm)":0.532,
+    "Linearity Type":"Truly Non-Linear (exponential rate parameter r)"
+  }
+]
